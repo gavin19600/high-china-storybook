@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>우리가 들려주는 마음의 동화</title>
+<meta name="claude:search" content="한국어와 중국어로 나란히 읽는 이중언어 동화 여섯 편을 담은 전자책. 책장을 넘기며 그림과 글을 함께 보고, 차례에서 원하는 동화로 바로 이동한다. 그림책, 플립북, 중국어 동화책.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#1d4a5c;color:#fff;font:16px/1.5 'Gowun Dodum',sans-serif;color-scheme:dark;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;cursor:pointer;border-radius:10px}button:focus-visible,input:focus-visible{outline:3px solid #ffb3a7}button:disabled{opacity:.3;cursor:default}
+header{display:flex;align-items:center;gap:8px;padding:6px 14px}h1{font:22px/1.1 Jua,sans-serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header button{background:#c8403a;padding:0 16px;font-family:Jua,sans-serif}
+main{position:relative;display:grid;place-items:center;touch-action:pan-y}
+#book{position:relative;display:flex;perspective:2600px;filter:drop-shadow(0 10px 22px #0006)}#book>div{width:var(--w);height:var(--h);background:#fff}#book>.none{background:none}
+img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+img[hidden]{display:none}#L::after,#R::before{content:'';position:absolute;top:0;height:100%;width:28px;pointer-events:none}#L:not(.none)::after{left:calc(var(--w) - 28px);background:linear-gradient(90deg,#0000,#0002)}#L:not([style*=none])+#R::before{left:var(--w);background:linear-gradient(90deg,#0002,#0000)}
+#leaf{z-index:2;position:absolute;top:0;left:var(--w);transform-origin:0 50%;transform-style:preserve-3d;background:none!important;display:none}#leaf img{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff}#leaf img:last-child{transform:rotateY(180deg)}
+footer{display:flex;align-items:center;gap:8px;padding:4px 14px 10px;max-width:760px;width:100%;margin:auto}footer button{background:#fff2;padding:0 16px;font-family:Jua,sans-serif;white-space:nowrap}input{flex:1;height:44px;accent-color:#e8655c}output{min-width:4.5em;text-align:center;font-variant-numeric:tabular-nums}
+#toc{position:fixed;inset:0;background:#0008;z-index:5;display:none}#toc.on{display:block}#toc nav{position:absolute;inset:0 0 0 auto;width:min(380px,100%);background:#fff;color:#24303a;padding:14px;overflow:auto}#toc h2{font:24px Jua,sans-serif;margin:0;flex:1}#toc header{padding:0 0 8px}#toc header button{color:#fff}#toc nav>button{display:flex;width:100%;text-align:start;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #dfe6ea;border-radius:0}#toc span{flex:1}#toc i{font-style:normal;color:#b2352f}
+@media(max-width:600px){h1{font-size:18px}footer button{padding:0 12px}}
+</style></head><body>
+<header><h1>우리가 들려주는 마음의 동화</h1><button id="open">차례</button><button id="full">크게</button></header>
+<main id="stage"><div id="book"><div id="L"><img alt=""></div><div id="R"><img src="p/001.jpg" alt="표지"></div><div id="leaf"><img alt=""><img alt=""></div></div></main>
+<footer><button id="prev">이전</button><input id="bar" type="range" min="1" max="140" value="1" aria-label="쪽 이동"><output id="out">표지</output><button id="next">다음</button></footer>
+<div id="toc"><nav aria-label="차례"><header><h2>차례</h2><button id="close">닫기</button></header><button data-p="1"><span>표지</span><i></i></button><button data-p="3"><span>만든 사람들</span><i></i></button><button data-p="4"><span>머리말</span><i></i></button><button data-p="5"><span>목차</span><i></i></button><button data-p="6"><span>달빛 우체통 月光邮筒</span><i>1</i></button><button data-p="28"><span>느림보 거북의 꽃길 慢乌龟的花路</span><i>23</i></button><button data-p="50"><span>할머니의 만두 별 奶奶的饺子星</span><i>45</i></button><button data-p="72"><span>먹물 고양이 묵묵이 墨水猫墨墨</span><i>67</i></button><button data-p="94"><span>어둠이 무서운 판다 怕黑的熊猫</span><i>89</i></button><button data-p="116"><span>강을 건넌 연 飞过河的风筝</span><i>111</i></button><button data-p="138"><span>기초 중국어 단어</span><i></i></button><button data-p="139"><span>이야기 속 단어</span><i></i></button></nav></div>
+<script>{
+const N=140,$=i=>document.getElementById(i),src=n=>'p/'+String(n).padStart(3,'0')+'.jpg';
+const sp=[[0,1],[2,3],[4,5],[0,6]];for(let i=7;i<=N;i+=2)sp.push([i,i+1<=N?i+1:0]);
+let cur=1,two=false,busy=false,txt=[];const L=$('L'),R=$('R'),leaf=$('leaf'),book=$('book');
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+fetch('text.json').then(r=>r.json()).then(t=>{txt=t;show()}).catch(()=>{});
+const at=n=>sp.findIndex(s=>s.includes(n));
+const put=(d,n)=>{d.className=n?'':'none';const m=d.firstElementChild;if(n){m.hidden=false;if(m.getAttribute('src')!==src(n))m.src=src(n);m.alt=txt[n-1]||''}else m.hidden=true};
+const label=n=>n===1?'표지':n<6?'앞머리':n<138?(n-5)+'쪽':'단어';
+function size(){const s=$('stage'),W=s.clientWidth-20,H=s.clientHeight-8,r=1075/1519;two=W>H*r*1.35;const h=Math.min(H,(two?W/2:W)/r);book.style.setProperty('--w',Math.floor(h*r)+'px');book.style.setProperty('--h',Math.floor(h)+'px');show()}
+function show(){leaf.style.display='none';if(two){const s=sp[at(cur)];L.style.display='';put(L,s[0]);put(R,s[1])}else{L.style.display='none';put(R,cur)}
+ $('bar').value=cur;$('out').textContent=two&&sp[at(cur)][0]>6&&cur<138&&sp[at(cur)][1]?(sp[at(cur)][0]-5)+'~'+(sp[at(cur)][1]-5)+'쪽':label(cur);const k=at(cur);$('prev').disabled=two?k===0:cur===1;$('next').disabled=two?k===sp.length-1:cur===N;
+ try{localStorage.setItem('book-page',cur)}catch(e){}
+ for(let i=cur+1;i<cur+5&&i<=N;i++)new Image().src=src(i)}
+const first=s=>s[0]||s[1];
+async function go(d){if(busy)return;
+ if(!two){const n=cur+d;if(n<1||n>N)return;cur=n;show();if(!calm.matches)R.animate([{transform:`translateX(${d*30}px)`,opacity:.4},{transform:'none',opacity:1}],180);return}
+ const k=at(cur),a=sp[k],b=sp[k+d];if(!b)return;
+ if(calm.matches){cur=first(b);show();return}
+ busy=true;const [f,g]=leaf.children,fr=d>0?a[1]:b[1],ba=d>0?b[0]:a[0];
+ for(const [m,n] of [[f,fr],[g,ba]]){m.style.visibility=n?'':'hidden';if(n)m.src=src(n)}
+ await Promise.all([f,g].map(m=>m.style.visibility?0:m.decode().catch(()=>0)));
+ leaf.style.display='block';d>0?put(R,b[1]):put(L,b[0]);
+ const A=['rotateY(0deg)','rotateY(-180deg)'];if(d<0)A.reverse();
+ await leaf.animate(A.map(transform=>({transform})),{duration:620,easing:'ease-in-out',fill:'forwards'}).finished.then(x=>{cur=first(b);show();x.cancel()});busy=false}
+const jump=n=>{if(!busy){cur=n;show()}};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('bar').oninput=e=>jump(+e.target.value);
+addEventListener('keydown',e=>{if(e.key==='Escape')$('toc').classList.remove('on');if(e.target.id==='bar')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let x0=null,moved=0;const st=$('stage');st.onpointerdown=e=>{x0=e.clientX};st.onpointerup=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40)go(dx<0?1:-1);else{const r=st.getBoundingClientRect();go(e.clientX>r.left+r.width/2?1:-1)}};st.onpointercancel=()=>{x0=null};
+$('open').onclick=()=>{$('toc').classList.add('on');$('close').focus()};$('close').onclick=()=>$('toc').classList.remove('on');
+$('toc').onclick=e=>{const b=e.target.closest('[data-p]');if(b)jump(+b.dataset.p);if(b||e.target===$('toc'))$('toc').classList.remove('on')};
+if(!document.fullscreenEnabled)$('full').hidden=true;$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
+document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'작게':'크게'};
+try{const s=+localStorage.getItem('book-page');if(s>=1&&s<=N)cur=s}catch(e){}
+new ResizeObserver(size).observe(st);size();
+}</script></body></html>
